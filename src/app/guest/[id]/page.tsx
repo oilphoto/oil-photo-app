@@ -11,10 +11,11 @@ export default function PhotographerDashboard() {
   const [isSyncing, setIsSyncing] = useState(true);
   const [guestUrl, setGuestUrl] = useState('');
 
-  // ดึง Domain จริงที่รันอยู่ขณะนั้นอัตโนมัติ เพื่อให้ QR Code สแกนได้แน่นอน
+  // ดึง Domain จริงจากเบราว์เซอร์อัตโนมัติ เพื่อไม่ให้ติด 404
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      setGuestUrl(`${window.location.origin}/guest/${eventCode}`);
+      const currentOrigin = window.location.origin;
+      setGuestUrl(`${currentOrigin}/guest/${eventCode}`);
     }
   }, [eventCode]);
 
@@ -111,13 +112,13 @@ export default function PhotographerDashboard() {
               <QRCodeSVG value={guestUrl} size={180} fgColor="#2c2a29" bgColor="#ffffff" />
             ) : (
               <div className="w-[180px] h-[180px] bg-[#faf8f5] flex items-center justify-center text-xs text-[#8c827a]">
-                Loading QR...
+                กำลังสร้าง QR Code...
               </div>
             )}
           </div>
 
           <p className="text-xs font-mono text-[#8c827a] bg-[#faf8f5] px-3 py-1.5 rounded-lg border border-[#ede7de] max-w-full truncate">
-            {guestUrl || 'Loading URL...'}
+            {guestUrl || 'กำลังโหลด URL...'}
           </p>
         </div>
 
