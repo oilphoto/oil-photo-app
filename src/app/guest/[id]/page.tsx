@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Camera, QrCode, UploadCloud, Images, RefreshCw, CheckCircle2 } from 'lucide-react';
 
@@ -9,15 +9,9 @@ export default function PhotographerDashboard() {
   const [eventCode, setEventCode] = useState('WEDDING-2026');
   const [photosCount, setPhotosCount] = useState(128);
   const [isSyncing, setIsSyncing] = useState(true);
-  const [guestUrl, setGuestUrl] = useState('');
 
-  // ดึง Domain จริงจากเบราว์เซอร์อัตโนมัติ เพื่อไม่ให้ติด 404
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const currentOrigin = window.location.origin;
-      setGuestUrl(`${currentOrigin}/guest/${eventCode}`);
-    }
-  }, [eventCode]);
+  // กำหนด URL ตรงไปยังโดเมน Vercel จริงของคุณ
+  const guestUrl = `https://oil-photo-app.vercel.app/guest/${eventCode}`;
 
   return (
     <div className="min-h-screen bg-[#faf8f5] text-[#2c2a29] font-sans">
@@ -108,17 +102,11 @@ export default function PhotographerDashboard() {
 
           {/* Generated QR Code */}
           <div className="p-4 bg-white rounded-2xl border-2 border-[#e8e2d9] shadow-md mb-6">
-            {guestUrl ? (
-              <QRCodeSVG value={guestUrl} size={180} fgColor="#2c2a29" bgColor="#ffffff" />
-            ) : (
-              <div className="w-[180px] h-[180px] bg-[#faf8f5] flex items-center justify-center text-xs text-[#8c827a]">
-                กำลังสร้าง QR Code...
-              </div>
-            )}
+            <QRCodeSVG value={guestUrl} size={180} fgColor="#2c2a29" bgColor="#ffffff" />
           </div>
 
           <p className="text-xs font-mono text-[#8c827a] bg-[#faf8f5] px-3 py-1.5 rounded-lg border border-[#ede7de] max-w-full truncate">
-            {guestUrl || 'กำลังโหลด URL...'}
+            {guestUrl}
           </p>
         </div>
 
