@@ -1,116 +1,127 @@
 'use client';
 
-import React, { useState, use } from 'react';
-import { Camera, Sparkles, Image as ImageIcon, Download, RefreshCw, CheckCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
+import { Camera, QrCode, UploadCloud, Images, RefreshCw, CheckCircle2 } from 'lucide-react';
 
-export default function GuestPage({ params }: { params: Promise<{ id: string }> }) {
-  // แกะค่า params ผ่าน use() 
-  const resolvedParams = use(params);
-  const eventCode = resolvedParams.id || 'WEDDING-2026';
+export default function PhotographerDashboard() {
+  const [eventName, setEventName] = useState('งานแต่งงานคุณ B & A');
+  const [eventCode, setEventCode] = useState('WEDDING-2026');
+  const [photosCount, setPhotosCount] = useState(128);
+  const [isSyncing, setIsSyncing] = useState(true);
+  const [guestUrl, setGuestUrl] = useState('');
 
-  const [step, setStep] = useState<'welcome' | 'selfie' | 'gallery'>('welcome');
-  const [isSearching, setIsSearching] = useState(false);
-
-  const handleStartSearch = () => {
-    setIsSearching(true);
-    setTimeout(() => {
-      setIsSearching(false);
-      setStep('gallery');
-    }, 2000);
-  };
+  // ดึง Domain จริงที่รันอยู่ขณะนั้นอัตโนมัติ เพื่อให้ QR Code สแกนได้แน่นอน
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setGuestUrl(`${window.location.origin}/guest/${eventCode}`);
+    }
+  }, [eventCode]);
 
   return (
-    <div className="min-h-screen bg-[#faf8f5] text-[#2c2a29] font-sans flex flex-col items-center p-4">
-      <header className="w-full max-w-md py-4 text-center border-b border-[#e8e2d9] mb-6">
-        <h1 className="text-2xl font-serif font-bold text-[#3a3430] tracking-wide">OIL PHOTO</h1>
-        <p className="text-xs text-[#8c827a] uppercase tracking-wider mt-0.5">Wedding Photography Gallery</p>
+    <div className="min-h-screen bg-[#faf8f5] text-[#2c2a29] font-sans">
+      {/* Navbar Header */}
+      <header className="border-b border-[#e8e2d9] bg-[#ffffff]/80 backdrop-blur-md sticky top-0 z-10 px-6 py-4 flex justify-between items-center">
+        <div className="flex items-center gap-3">
+          <div className="bg-[#8c7a6b] text-white p-2 rounded-xl shadow-sm">
+            <Camera className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-xl font-serif font-bold tracking-wide text-[#3a3430]">OIL PHOTO</h1>
+            <p className="text-xs text-[#8c827a] font-medium">QR CODE & AI FACE SEARCH</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 text-xs bg-[#f2ede4] px-3 py-1.5 rounded-full text-[#6b5e52]">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          USB Auto-Sync Active
+        </div>
       </header>
 
-      <main className="w-full max-w-md flex-1 flex flex-col justify-center">
-        {step === 'welcome' && (
-          <div className="bg-white p-6 rounded-3xl border border-[#e8e2d9] shadow-sm text-center space-y-6">
-            <div className="w-20 h-20 bg-[#f5ebd9] text-[#8c7a6b] rounded-full flex items-center justify-center mx-auto shadow-inner">
-              <Camera className="w-10 h-10" />
-            </div>
-            <div>
-              <span className="text-xs font-semibold text-[#a89988] uppercase tracking-wider">EVENT CODE: {eventCode}</span>
-              <h2 className="text-2xl font-serif font-semibold text-[#2c2a29] mt-1">ยินดีต้อนรับแขกผู้มีเกียรติ</h2>
-              <p className="text-sm text-[#736a62] mt-2">
-                ถ่ายภาพ Selfie ของคุณเพื่อให้ AI ค้นหารูปถ่ายในงานที่มีหน้าของคุณให้อัตโนมัติ
-              </p>
-            </div>
-            <button
-              onClick={() => setStep('selfie')}
-              className="w-full py-3.5 bg-[#8c7a6b] hover:bg-[#786759] text-white rounded-2xl font-medium shadow-md transition-all flex items-center justify-center gap-2"
-            >
-              <Sparkles className="w-5 h-5" />
-              ถ่ายรูป Selfie เพื่อสแกนหาภาพ
-            </button>
-          </div>
-        )}
-
-        {step === 'selfie' && (
-          <div className="bg-white p-6 rounded-3xl border border-[#e8e2d9] shadow-sm text-center space-y-6">
-            <h3 className="text-lg font-serif font-semibold text-[#2c2a29]">วางใบหน้าให้อยู่ในกรอบ</h3>
-            <div className="relative w-64 h-64 mx-auto rounded-full border-4 border-dashed border-[#8c7a6b] bg-[#faf8f5] flex items-center justify-center overflow-hidden shadow-inner">
-              {isSearching ? (
-                <div className="flex flex-col items-center gap-3">
-                  <RefreshCw className="w-10 h-10 text-[#8c7a6b] animate-spin" />
-                  <p className="text-xs font-medium text-[#8c7a6b]">AI กำลังค้นหาใบหน้า...</p>
-                </div>
-              ) : (
-                <Camera className="w-16 h-16 text-[#d8cfc4]" />
-              )}
-            </div>
-            <p className="text-xs text-[#8c827a]">
-              ถอดแมสหรือแว่นตากันแดดออก เพื่อความแม่นยำในการค้นหา
-            </p>
-            <button
-              disabled={isSearching}
-              onClick={handleStartSearch}
-              className="w-full py-3.5 bg-[#8c7a6b] hover:bg-[#786759] text-white rounded-2xl font-medium shadow-md transition-all disabled:opacity-50"
-            >
-              {isSearching ? 'กำลังประมวลผล...' : 'สแกนค้นหารูปภาพ'}
-            </button>
-          </div>
-        )}
-
-        {step === 'gallery' && (
-          <div className="space-y-4">
-            <div className="bg-white p-4 rounded-2xl border border-[#e8e2d9] flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-5 h-5 text-emerald-600" />
-                <span className="text-sm font-medium text-[#2c2a29]">พบรูปภาพของคุณ 3 รูป</span>
+      {/* Main Content */}
+      <main className="max-w-6xl mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        {/* Left Panel: Event Info & USB Status */}
+        <div className="md:col-span-2 space-y-6">
+          
+          {/* Card: Current Active Event */}
+          <div className="bg-white p-6 rounded-2xl border border-[#e8e2d9] shadow-sm">
+            <div className="flex justify-between items-start mb-4">
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#a89988]">Active Event</span>
+                <h2 className="text-2xl font-serif font-semibold text-[#2c2a29] mt-1">{eventName}</h2>
               </div>
-              <button 
-                onClick={() => setStep('selfie')}
-                className="text-xs text-[#8c827a] font-medium underline"
-              >
-                สแกนใหม่
-              </button>
+              <span className="bg-[#f5ebd9] text-[#8c6b3f] text-xs px-3 py-1 rounded-full font-medium">
+                Code: {eventCode}
+              </span>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              {[1, 2, 3].map((item) => (
-                <div key={item} className="group relative bg-[#ede7de] aspect-[3/4] rounded-2xl overflow-hidden border border-[#e8e2d9] shadow-sm">
-                  <div className="absolute inset-0 flex items-center justify-center text-[#8c827a]">
-                    <ImageIcon className="w-8 h-8" />
-                  </div>
-                  <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
-                    <button className="w-full py-2 bg-white/90 text-[#2c2a29] rounded-xl text-xs font-medium flex items-center justify-center gap-1 shadow-sm">
-                      <Download className="w-3.5 h-3.5" />
-                      ดาวน์โหลด
-                    </button>
-                  </div>
+
+            {/* Quick Stats */}
+            <div className="grid grid-cols-2 gap-4 mt-6">
+              <div className="bg-[#faf8f5] p-4 rounded-xl border border-[#ede7de]">
+                <div className="flex items-center gap-2 text-[#8c827a] text-sm mb-1">
+                  <Images className="w-4 h-4" />
+                  <span>รูปภาพในระบบ</span>
                 </div>
-              ))}
+                <div className="text-3xl font-bold text-[#3a3430]">{photosCount} <span className="text-sm font-normal text-[#8c827a]">รูป</span></div>
+              </div>
+
+              <div className="bg-[#faf8f5] p-4 rounded-xl border border-[#ede7de]">
+                <div className="flex items-center gap-2 text-[#8c827a] text-sm mb-1">
+                  <UploadCloud className="w-4 h-4" />
+                  <span>พื้นที่ Google Drive</span>
+                </div>
+                <div className="text-3xl font-bold text-[#3a3430]">0.4 <span className="text-sm font-normal text-[#8c827a]">/ 5,000 GB</span></div>
+              </div>
             </div>
           </div>
-        )}
-      </main>
 
-      <footer className="py-6 text-center text-xs text-[#a89988]">
-        Powered by OIL PHOTO AI
-      </footer>
+          {/* Card: USB Tethering Status */}
+          <div className="bg-white p-6 rounded-2xl border border-[#e8e2d9] shadow-sm">
+            <h3 className="font-semibold text-lg text-[#2c2a29] mb-3 flex items-center gap-2">
+              <RefreshCw className={`w-5 h-5 text-[#8c7a6b] ${isSyncing ? 'animate-spin' : ''}`} />
+              สถานะการเชื่อมต่อสาย USB (Tethering)
+            </h3>
+            <p className="text-sm text-[#736a62] mb-4">
+              เมื่อกดถ่ายรูปจากกล้อง ไฟล์ JPEG จะถูกส่งลงโฟลเดอร์ในคอมพิวเตอร์และย่อส่งขึ้น Cloud อัตโนมัติทันที (ไม่มีลายน้ำ)
+            </p>
+            <div className="bg-[#fdfbf7] p-4 rounded-xl border border-[#ede7de] flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                <div>
+                  <p className="text-sm font-medium text-[#3a3430]">Watching folder: C:\EventPhotos</p>
+                  <p className="text-xs text-[#8c827a]">พร้อมรับไฟล์ภาพใหม่จากสาย USB</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        {/* Right Panel: Guest QR Code Display */}
+        <div className="bg-white p-6 rounded-2xl border border-[#e8e2d9] shadow-sm flex flex-col items-center justify-center text-center">
+          <div className="bg-[#f5ebd9]/50 text-[#8c6b3f] p-3 rounded-full mb-3">
+            <QrCode className="w-8 h-8" />
+          </div>
+          <h3 className="font-serif font-semibold text-xl text-[#2c2a29] mb-1">QR Code สำหรับแขก</h3>
+          <p className="text-xs text-[#8c827a] mb-6">ตั้งโชว์หรือพิมพ์ให้แขกสแกนค้นหารูปถ่ายด้วย AI</p>
+
+          {/* Generated QR Code */}
+          <div className="p-4 bg-white rounded-2xl border-2 border-[#e8e2d9] shadow-md mb-6">
+            {guestUrl ? (
+              <QRCodeSVG value={guestUrl} size={180} fgColor="#2c2a29" bgColor="#ffffff" />
+            ) : (
+              <div className="w-[180px] h-[180px] bg-[#faf8f5] flex items-center justify-center text-xs text-[#8c827a]">
+                Loading QR...
+              </div>
+            )}
+          </div>
+
+          <p className="text-xs font-mono text-[#8c827a] bg-[#faf8f5] px-3 py-1.5 rounded-lg border border-[#ede7de] max-w-full truncate">
+            {guestUrl || 'Loading URL...'}
+          </p>
+        </div>
+
+      </main>
     </div>
   );
 }
